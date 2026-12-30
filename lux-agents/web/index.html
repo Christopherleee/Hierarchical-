@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try a sample after-hours booking with Lux Agents. Compare managed call, support and team knowledge plans, then design a 14-day pilot.">
+<meta name="theme-color" content="#fcfaf6">
+<meta name="robots" content="noindex,nofollow">
+<title>Lux Agents · After-hours reception and customer support</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="lux.webp" as="image">
+<script src="catalog.js" defer></script>
+<script src="logic.js" defer></script><script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav">
+  <a href="#main" class="brand" aria-label="Lux Agents home"><img alt="" src="mark.svg" width="34" height="34">Lux <span>Agents</span></a>
+  <nav id="nav"><a href="#demo">Try a demo</a><a href="#pricing">Pricing</a><a href="#value">Savings</a><a href="#questions">FAQ</a></nav>
+  <a class="btn small" href="#pilot">Plan a pilot</a>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation"><span></span><span></span></button>
+</div></header>
+<main id="main">
+  <section class="hero wrap">
+    <div class="intro">
+      <div class="kicker"><i></i>After-hours reception</div>
+      <h1>Turn missed calls<br>into <em>booked jobs.</em></h1>
+      <p>When your team is busy, Lux picks up, offers an open time and passes the tricky calls to a person you choose.</p>
+      <div class="actions"><a class="btn" href="#demo">Try a booking</a><a class="plain" href="#pricing">See pricing</a></div>
+      <div class="fine">From $299 monthly <b></b> $499 one-time setup</div>
+    </div>
+    <div class="art">
+      <img class="glass" src="lux.webp" width="1402" height="1122" alt="" fetchpriority="high">
+      <div class="sound">
+        <button id="listen" aria-label="Play sample call" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
+        <div class="track"><div><strong id="listen-label">Hear a sample call</strong><span id="elapsed">0:00</span></div><div class="wave" aria-hidden="true" id="wave"></div></div>
+        <button class="transcript" id="transcript" aria-label="Read sample call transcript" title="Read transcript"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h12M4 15h16M4 20h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+        <audio id="sample" src="call.mp3" preload="metadata"></audio>
+      </div>
+    </div>
+  </section>
+  <div class="rule"><div class="wrap promise"><span><i>✓</i> One workflow to start</span><span><i>✓</i> 14 days to measure it</span><span><i>✓</i> You decide whether to keep it</span></div></div>
+  <section class="wrap section" id="demo">
+    <div class="kicker"><i></i>The practice desk</div>
+    <h2>Take a turn <em>as the customer.</em></h2>
+    <div class="switch" id="workflows" role="group" aria-label="Choose a demo">
+      <button data-demo="voice" aria-pressed="true">Book a visit</button>
+      <button data-demo="support" aria-pressed="false">Get help</button>
+      <button data-demo="docs" aria-pressed="false">Ask the team</button>
+    </div>
+    <div class="desk">
+      <div class="deskcopy">
+        <h3 id="task-title">A tune-up for Friday.</h3>
+        <p id="task-detail">Pick a time for a furnace tune-up. Try the slot that’s already taken, then choose an open one.</p>
+        <div id="sample-input"></div>
+        <div class="smalltxt">Practice only. No real calls, tickets or calendar changes.</div>
+      </div>
+      <div class="scene">
+        <div class="scene-head"><div><img src="mark.svg" width="24" height="24" alt=""><strong id="scene-brand">Northstar Heating</strong></div><button id="restart" class="reset">Start over</button></div>
+        <div id="messages" aria-live="polite"></div>
+        <div id="result" class="result" role="status"></div>
+      </div>
+    </div>
+    <div class="under"><span id="workflow-hint"></span><a href="#pilot" class="plain" id="choose-demo">Plan a receptionist pilot</a></div>
+  </section>
+  <section id="pricing" class="prices"><div class="wrap section">
+    <div class="kicker"><i></i>Plans &amp; pricing</div>
+    <div class="row"><h2>Start with <em>one job.</em></h2>
+      <div class="switch" id="cycles" role="group" aria-label="Payment frequency"><button data-cycle="monthly" aria-pressed="true">Monthly</button><button data-cycle="annual" aria-pressed="false">Pay yearly</button></div>
+    </div>
+    <p class="sub" id="cadence"></p>
+    <div class="plans" id="cards"></div>
+    <div id="bundle" class="bundle"></div>
+    <p class="note">Prices in US dollars, before any applicable taxes. Usage is counted monthly. Confirm usage terms in writing before the pilot.</p>
+  </div></section>
+  <section class="wrap section calc" id="value">
+    <div><div class="kicker"><i></i>Make the numbers yours</div>
+      <h2>Would it <em>pay off?</em></h2>
+      <p class="sub" id="unit-note"></p>
+      <label for="calc-plan">Plan</label><select id="calc-plan"></select>
+      <label for="volume" id="vol-label">Missed calls per week</label>
+      <input type="number" id="volume" step="1" min="0" max="10000" value="10">
+      <label for="profit" id="profit-label">Profit on a completed job ($)</label>
+      <input type="number" id="profit" min="0" step="1" max="100000" value="120">
+      <label for="capture" class="row"><span id="capture-label">Share that become completed jobs</span> <output id="rate">10%</output></label>
+      <input type="range" id="capture" min="0" max="100" step="1" value="10">
+    </div>
+    <div class="outcome">
+      <span id="estimate-label">Estimated first-year value after fees</span>
+      <output id="year" aria-live="polite"></output>
+      <dl id="numbers"></dl>
+      <p id="assumption"></p>
+      <a class="btn" href="#pilot">Build my pilot</a>
+    </div>
+  </section>
+  <section id="pilot" class="pilot"><div class="wrap section request">
+    <div>
+      <div class="kicker"><i></i>14-day pilot</div><h2>One goal.<br><em>Two weeks.</em></h2>
+      <p>Start with a free 15-minute conversation. We’ll agree on a target and who handles exceptions before you pay anything.</p>
+      <ol>
+        <li><strong>Agree on the measure.</strong> Confirm the starting point, the target and how we’ll count it.</li>
+        <li><strong>Try it for 14 days.</strong> A $500 deposit reserves a scoped pilot. The clock starts when the workflow goes live.</li>
+        <li><strong>Review together.</strong> Miss the target or unable to launch? Full deposit refund. Hit the target? Apply it to setup if you continue. No automatic renewal.</li>
+      </ol>
+      <p class="smalltxt">If the goal is met and you stop, the deposit pays for the pilot. For the suite, test one workflow first.</p>
+    </div>
+    <form id="brief">
+      <h3>Plan your first conversation</h3>
+      <p id="mode" class="smalltxt">Preview · Build your brief privately. Nothing is sent.</p>
+      <div class="pair"><div><label for="plan">Plan</label><select name="plan" id="plan"></select></div><div><label for="period">After the pilot</label><select name="cycle" id="period"><option value="monthly">Monthly</option><option value="annual">Yearly</option></select></div></div>
+      <div id="quote" class="quote"></div>
+      <label for="company">Business name</label><input id="company" name="company" autocomplete="organization" maxlength="80" required>
+      <label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" maxlength="160" required>
+      <label for="metric">What result would make this worthwhile?</label><textarea id="metric" rows="2" name="target" required maxlength="240" minlength="8" aria-describedby="privacy"></textarea>
+      <div id="privacy" class="smalltxt">Use an overall business target. Leave out customer details, health information and account numbers.</div>
+      
+      <button class="btn" type="submit" id="build">Review my brief</button>
+      <p id="form-msg" role="status"></p>
+    </form>
+  </div></section>
+  <section class="wrap section faq" id="questions">
+    <div class="kicker"><i></i>Questions</div><h2>Before you <em>start.</em></h2>
+    <details><summary>Can a customer still talk to a person?</summary><p>Yes. The proposed pilot names a person and a backup. If a call can’t be transferred, the fallback is a callback request. Agree on a response window before launch.</p></details>
+    <details><summary>What connects to my business?</summary><p>We start with one phone line and a calendar, one support inbox, or one approved document collection. We check compatibility and permissions before accepting a deposit. The examples on this page use fictional data.</p></details>
+    <details><summary>Does Lux approve refunds or change my policies?</summary><p>No. Your team keeps decisions about money, access and exceptions. Set clear handoff rules before the pilot goes live.</p></details>
+    <details><summary>How are usage fees counted?</summary><p>Support costs 99¢ per resolved ticket above 250 a month. Voice can include an optional $1.50 per booking above 40 a month. We confirm the terms in writing before starting paid service.</p></details>
+    <details><summary>How does billing work?</summary><p>There’s no payment for the first conversation. After you sign off on the 14-day target, the individual pilot link requests one $500 deposit. If the target is missed, we initiate a full refund following review. Continuing requires a separate agreement for the remaining setup and monthly or annual service. For Voice, $499 goes toward setup and the remaining $1 credits your first service invoice.</p></details>
+  </section>
+</main>
+<footer><div class="wrap row"><a class="brand" href="#main"><img alt="" src="mark.svg" width="26" height="26">Lux <span>Agents</span></a><span>Managed service pilots · US pricing</span><button id="priv-btn" class="plain">Privacy</button></div></footer>
+<dialog id="dialog"><button class="close" id="close" aria-label="Close">×</button><div id="modal"></div></dialog>
+<noscript>This interactive preview needs JavaScript. No payment can be taken from this page.</noscript>
+</body></html>

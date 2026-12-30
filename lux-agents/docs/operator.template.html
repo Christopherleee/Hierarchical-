@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Lux Agents · Pilot economics</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f2;color:#202421;font:16px/1.45 system-ui,Arial,sans-serif;margin:0}main{max-width:1150px;margin:auto;padding:30px 5% 65px}
+header,.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:10px 0 24px;border-bottom:1px solid #c8c8bf}
+header strong{font-size:22px;letter-spacing:-1px}.badge,b{font-size:13px;font-weight:650;letter-spacing:.03em}header span,small{font-size:14px;color:#545955}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(37px,5vw,64px);letter-spacing:-.065em;line-height:1.08;font-weight:520;margin:34px 0 14px}em{font:italic 1.08em Georgia;color:#a53c13}h2{letter-spacing:-.035em;font-size:24px}p{color:#545955;max-width:780px}
+.grid{display:grid;grid-template-columns:1fr 1.3fr;gap:22px;margin:30px auto}article{border:1px solid #d8dcd2;padding:clamp(19px,3vw,33px);border-radius:22px;background:white;min-width:0}
+label{display:block;font-size:14px;margin:12px 0 4px;font-weight:580}input,select,button{font:inherit;border-radius:9px;border:1px solid #c7cac3;color:inherit;background:white;padding:10px;width:100%;min-width:0}
+input[type=range]{accent-color:#aa400d;padding:0;margin-inline:0}button{cursor:pointer;font-size:14px;margin-top:12px}button:hover{border-color:#9a3808}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b54808}
+.pair,.metrics,.checks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>div{min-width:0}
+.result{background:#202720;color:#fff}.result strong{font-size:clamp(26px,3.6vw,42px);font-weight:500;letter-spacing:-.06em;display:block;overflow-wrap:anywhere}
+.metrics{margin:19px 0}.metrics>div{min-width:0}.result small,.result p{color:#d4d9d3}.result #margin{color:#ffbe86}
+dl div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #475048;padding:8px 0}dd{margin:0;overflow-wrap:anywhere;text-align:right}
+.badge{padding:6px 10px;display:inline-block;border-radius:7px;margin:4px 0}.red{background:#ffe2dd;color:#871d14}.green{background:#dcf4e7;color:#17533b}.blue{background:#deebff;color:#143d76}.amber{background:#ffedc7;color:#7a4300}
+.checks>div{padding:12px 14px;background:#f7f7f3;border-radius:12px}.checks p{margin:6px 0;font-size:15px}article+article:not(.result){margin-top:20px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{padding:11px 12px;border-top:1px solid #dadcd7;text-align:right;white-space:nowrap}th{font-size:14px;color:#555}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}footer{padding-top:22px}a{color:#92380d}#status-note{font-size:14px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.checks{grid-template-columns:1fr}.metrics strong{font-size:29px}main{padding-inline:4%}.pair{gap:8px}}
+</style></head>
+<body><main>
+<header><strong>Lux Agents</strong><span>Owner worksheet · Runs offline · USD</span></header>
+<h1>What’s left <em>after service?</em></h1>
+<p>Change your delivery costs before offering a discount. This scenario excludes setup revenue and refundable deposits. No customer information or payment credentials are required.</p>
+<div class="grid">
+<article><h2>Price a customer</h2>
+<label for="plan">Plan</label><select id="plan"></select>
+<label for="cycle">Billing</label><select id="cycle"><option value="month">Monthly</option><option value="annual">Annual, paid up front</option></select>
+<label for="oss">Tasks handled locally <output id="share"></output></label><input id="oss" type="range" value="80" min="0" max="100">
+<div class="pair">
+<div><label for="tasks">Tasks / month</label><input id="tasks" type="number" min="0" max="1000000" step="1"></div>
+<div><label for="infra">Hosting / month ($)</label><input id="infra" type="number" min="0" step="0.01" max="50000"></div>
+<div><label for="minutes">Call minutes</label><input id="minutes" type="number" min="0" max="50000" step="1"></div>
+<div><label for="rate">Cost / minute ($)</label><input id="rate" type="number" value="0.12" step=".01" min="0" max="100"></div>
+<div><label for="review">Review hours</label><input id="review" type="number" min="0" step=".25" max="1000"></div>
+<div><label for="hour">Cost / hour ($)</label><input id="hour" type="number" min="0" step=".01" value="35" max="5000"></div>
+<div><label for="extra">Other direct cost ($)</label><input id="extra" type="number" value="0" step=".01" min="0" max="100000"></div>
+<div><label for="buyers">Paying customers</label><input id="buyers" type="number" min="1" step="1" value="5" max="100000"></div>
+</div>
+<button id="reset">Reset assumptions</button>
+</article>
+<article class="result">
+<h2>Monthly estimate</h2><span class="badge amber" id="gate">Scenario</span>
+<div aria-live="polite" class="metrics"><div><small>Gross margin</small><strong id="margin">—</strong></div><div><small>Gross profit / client</small><strong id="profit">—</strong></div></div>
+<dl id="breakdown"></dl>
+<div class="metrics"><div><small>Group revenue</small><strong id="gross">—</strong></div><div><small>Group gross profit</small><strong id="group">—</strong></div></div>
+<p id="budget"></p><p id="status-note">Enter monthly fees for any recurring billing tools, messaging, support exceptions and refunds under other direct cost. Excludes acquisition costs, taxes and general overhead. A passing margin estimate is not a release approval.</p>
+</article>
+</div>
+<article><h2>Where price pressure shows up</h2>
+<p>Fixed benchmark across all plans at 80% local routing. Includes the demo’s infrastructure estimate and US domestic card fee. Excludes phone and labor. These rows stay fixed while you change the worksheet above.</p>
+<div class="scroll"><table><thead><tr><th>Plan</th><th>Monthly</th><th>Yearly bill</th><th>Monthly margin</th><th>Annual margin</th></tr></thead><tbody id="table"></tbody></table></div>
+<small>Estimates use $0.80 and $28 per 1,000 tasks plus 2.9% and 30¢ per card payment. Inputs for call minutes and staff time are illustrative. Enter actual supplier quotes.</small>
+</article>
+<article><div class="row"><h2>Payment review</h2><span class="badge blue" id="mode"></span></div><p id="snap"></p>
+<div class="checks">
+<div><span class="badge red">Red · Stop</span><p id="hold"></p>Reconcile refunds, disputes and processor mismatches before any delivery. Never issue a replacement link for an uncertain payment.</div>
+<div><span class="badge amber">Amber · Review</span><p id="paid_review"></p>Confirm the signed target, named approver, consent and calendar permissions. Payment alone cannot start service.</div>
+<div><span class="badge blue">Blue · Waiting</span><p id="open"></p>Keep the same agreement ID. Check the processor if a request timed out. A browser return is not proof of payment.</div>
+<div><span class="badge green">Green · Eligible for approval</span><p>Manual check, no automatic activation.</p>Match processor, amount, agreement and signed scope. Verify with a person before enabling the first workflow.</div>
+</div></article>
+<article><h2>First customer test</h2><p>Choose one service business with a known after-hours call problem. Collect baseline counts with permission. Agree on a completed-job target, sample size and refund rule before collecting the $500. Compare the same weekdays and exclude duplicate, canceled and unrelated appointments.</p><p>Review aggregate results at day 7 and day 14. Record only the failure category needed to improve service. A failed target triggers a manual refund review. A pass still needs a separate service agreement.</p></article>
+<footer><small>Planning tool only. <a href="https://stripe.com/pricing" rel="noreferrer">Check current processor pricing</a> before quoting. No event tracking.</small></footer>
+</main>
+<script>
+const data=/*SNAPSHOT*/null;
+const defaults={voice:[2500,22,250,1],support:[4000,32,0,2],docs:[3000,48,0,2],bundle:[9500,78,250,4]};
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v,usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const fee=(r,n)=>Math.round((r*n*.029+.30)*100)/100/n;
+const compute=(n,s)=>n*(s*.0008+(1-s)*.028);
+const badge=(el,on)=>el.className='badge '+(on?'green':'amber');
+for(const [k,p] of Object.entries(data.plans)){
+ const opt=document.createElement('option');opt.value=k;opt.textContent=p.name;$('plan').append(opt);
+ const r=$('table').insertRow(),[n,f]=defaults[k];[p.name,usd(p.month),usd(p.annual*12)].forEach(v=>r.insertCell().textContent=v);
+ for(const [v,m] of [[p.month,1],[p.annual,12]]){
+   const margin=(v-fee(v,m)-f-compute(n,.8))/v;
+   const chip=document.createElement('span');chip.textContent=(margin*100).toFixed(2)+'%';badge(chip,margin>=.87);r.insertCell().append(chip);
+ }
+}
+function preset(){
+ ['tasks','infra','minutes','review'].forEach((k,i)=>$(k).value=defaults[$('plan').value][i]);render();
+}
+function render(){
+ const n=id=>$(id).valueAsNumber;put('share',n('oss')+'%');
+ if([...document.querySelectorAll('input')].some(el=>!el.validity.valid||!Number.isFinite(el.valueAsNumber))){
+   ['profit','gross','margin','group','budget','breakdown'].forEach(k=>put(k,''));
+   put('gate','Check every input');badge($('gate'),false);return;
+ }
+ const annual=$('cycle').value==='annual',price=data.plans[$('plan').value][annual?'annual':'month'];
+ const costs=[['Hosting',n('infra')],['Model calls',compute(n('tasks'),n('oss')/100)],['Phone and voice',n('rate')*n('minutes')],['Human review',n('review')*n('hour')],['Card processing',fee(price,annual?12:1)],['Other direct cost',n('extra')]];
+ const direct=costs.reduce((a,r)=>a+r[1],0),profit=price-direct,margin=profit/price;
+ const pass=n('tasks')>0&&margin>=.87&&n('oss')>=80;
+ put('margin',(margin*100).toFixed(2)+'%');put('profit',usd(profit));put('gross',usd(price*n('buyers')));put('group',usd(profit*n('buyers')));
+ put('gate',pass?'Meets both modeled targets':'Below target or no traffic');badge($('gate'),pass);
+ put('budget',(margin>=.87?'Room left at 87% margin is ':'To reach 87%, reduce monthly direct costs by ')+usd(Math.abs(.13*price-direct))+' per client. Never lower guard requirements to save money.');
+ const dl=$('breakdown');dl.replaceChildren();
+ for(const [label,value] of [['Effective price',price],...costs,['Total direct cost',direct]]){const div=document.createElement('div');for(const [tag,t] of [['dt',label],['dd',usd(value)]]){const el=document.createElement(tag);el.textContent=t;div.append(el)}dl.append(div)}
+}
+$('plan').onchange=preset;$('cycle').onchange=render;document.querySelectorAll('input').forEach(el=>el.oninput=render);
+$('reset').onclick=()=>{document.querySelectorAll('input').forEach(el=>el.value=el.defaultValue);$('plan').selectedIndex=0;$('cycle').selectedIndex=0;preset()};preset();
+put('mode',data.mode==='scenario'?'Illustrative · no accounts connected':data.mode+' · private snapshot');
+put('snap',data.mode==='scenario'?'No live events. The colors describe decisions for your team.':'Counts at export time only. Regenerate the report before acting.');
+if(data.mode!=='scenario'){
+ for(const k of ['hold','paid_review'])put(k,(data.counts[k]||0)+' agreements');
+ put('open',(data.counts.open||0)+' open, '+(data.counts.creating||0)+' uncertain, '+(data.counts.expired||0)+' expired');
+}
+</script></body></html>
