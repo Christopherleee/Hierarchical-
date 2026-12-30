@@ -1,0 +1,30 @@
+name: Lux pilot checks
+on:
+  push:
+    branches: ["evo/**"]
+    paths: ["lux-agents/**", ".github/workflows/lux-pilot.yml"]
+  pull_request:
+    paths: ["lux-agents/**", ".github/workflows/lux-pilot.yml"]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Test payment state machine with synthetic events
+        working-directory: lux-agents
+        run: python3 -m unittest discover -s tests -v
+      - name: Test quotes, scenarios and the pilot brief
+        working-directory: lux-agents
+        run: |
+          node --version
+          node --test tests/web.test.cjs
+      - name: Validate the offline worksheet
+        working-directory: lux-agents
+        run: |
+          python3 operator_report.py
+          python3 -c "from pathlib import Path; print(Path('private/Lux_Pilot_Console.html').read_text().split('<script>')[1].split('</script>')[0])" | node --check
