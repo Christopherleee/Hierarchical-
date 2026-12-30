@@ -1,0 +1,23 @@
+name: Lux model router
+on:
+  push:
+    branches: ["evo/**"]
+    paths: ["oss_model_router.py", "test_oss_model_router.py", "margin_check.py", ".github/workflows/lux-router.yml"]
+  pull_request:
+    paths: ["oss_model_router.py", "test_oss_model_router.py", "margin_check.py", ".github/workflows/lux-router.yml"]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Check routing, guards, privacy and margin edge cases
+        run: python3 -m unittest -v test_oss_model_router
+      - name: Show scenarios including failures (no customer data)
+        run: |
+          python3 margin_check.py
+          python3 margin_check.py --cards
